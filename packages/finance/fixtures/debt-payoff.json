@@ -1,0 +1,41 @@
+{
+  "specVersion": "1",
+  "conventions": {
+    "currency": "USD",
+    "periodicRate": "APR / 12",
+    "interestRounding": "HALF_UP per debt per month on opening balance",
+    "paymentTiming": "end of period",
+    "pool": "sum of all minimums + extra, constant; leftover cascades in priority order within the month",
+    "tieBreaks": "snowball: balance asc, APR desc, id asc; avalanche: APR desc, balance asc, id asc"
+  },
+  "cases": [
+    {
+      "id": "F-04",
+      "description": "Snowball vs avalanche, first 3 months. A = $1,000 @ 10%, min $30; B = $3,000 @ 24%, min $90; extra $180 (pool $300).",
+      "inputs": {
+        "debts": [
+          { "id": "A", "principalCents": "100000", "apr": "0.10", "minPaymentCents": "3000" },
+          { "id": "B", "principalCents": "300000", "apr": "0.24", "minPaymentCents": "9000" }
+        ],
+        "extraMonthlyCents": "18000",
+        "startMonth": "2027-01"
+      },
+      "expected": {
+        "snowball": {
+          "order": ["A", "B"],
+          "closes": { "A": ["79833", "59498", "38994"], "B": ["297000", "293940", "290819"] },
+          "interest3MonthsCents": "19813"
+        },
+        "avalanche": {
+          "order": ["B", "A"],
+          "closes": { "A": ["97833", "95648", "93445"], "B": ["279000", "257580", "235732"] },
+          "interest3MonthsCents": "19177"
+        }
+      },
+      "provenance": "Hand calculation by the financial-domain-engineer review (2026-12-10); re-derived by the architect. External spreadsheet check pending.",
+      "verifiedBy": "pending-external",
+      "verifiedAt": null,
+      "toleranceCents": "0"
+    }
+  ]
+}

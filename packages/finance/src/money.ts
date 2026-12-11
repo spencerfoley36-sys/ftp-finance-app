@@ -18,18 +18,20 @@ export interface Money {
   readonly currency: Currency;
 }
 
+export type MoneyErrorCode =
+  | 'invalid_format'
+  | 'too_many_decimals'
+  | 'out_of_range'
+  | 'currency_mismatch'
+  | 'unsupported_currency'
+  | 'not_bigint';
+
+// No TS parameter properties: keeps the package runnable with Node's built-in type stripping.
 export class MoneyError extends Error {
-  constructor(
-    readonly code:
-      | 'invalid_format'
-      | 'too_many_decimals'
-      | 'out_of_range'
-      | 'currency_mismatch'
-      | 'unsupported_currency'
-      | 'not_bigint',
-    message: string,
-  ) {
+  readonly code: MoneyErrorCode;
+  constructor(code: MoneyErrorCode, message: string) {
     super(message);
+    this.code = code;
     this.name = 'MoneyError';
   }
 }

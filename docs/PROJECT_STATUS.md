@@ -39,6 +39,9 @@ Unchanged kit docs: PRODUCT_VISION.md, FINANCIAL_DOMAIN.md, SECURITY_BASELINE.md
 - Built: `Money` type and parser, formatting, largest-remainder `allocate`, HALF_UP/CEILING rounding, level payment and single-loan amortization with failure states.
 - **Tests: 47 passed** (`npm test` in packages/finance, run 6 times with random property seeds); `tsc --noEmit` clean. Fixtures F-01, F-02, F-03, F-05, F-10 pass.
 - Property tests found a real edge case: a rounded-down level payment can spill into a tiny extra month. Fixed by adjusting the final term payment (spec F-13).
+- **Debt payoff engine (M5 domain logic, built early):** `planPayoff` with minimum-only, snowball, avalanche and custom order; same-month cascade; tie-breaks; missing-inputs, negative-amortization and horizon failure states; `grows_before_focus` warnings; baseline comparison. Fixture F-04 passes. **70 tests pass** (run 13 times with fresh random seeds); typecheck clean.
+- Property tests confirmed the QA caveat: avalanche can cost 1–2¢ more than snowball when APRs differ by 0.01 point (rounding). Tolerance and UI rule added to spec §4.7.
+- GitHub: https://github.com/spencerfoley36-sys/ftp-finance-app (main).
 - Not yet done in M0: Next.js shell, Supabase migrations + RLS meta-tests (need Docker or CI), lint rules, GitHub Actions.
 
 ## Owner decisions
@@ -58,7 +61,7 @@ Unchanged kit docs: PRODUCT_VISION.md, FINANCIAL_DOMAIN.md, SECURITY_BASELINE.md
 Q-S1 passkeys GA timing · Q-S2 HttpOnly cookie trade-off (decide in M1) · Q-S3 Data API exposure · rounding tolerance N for the avalanche ≤ snowball property · audit/soft-delete retention windows (pending legal review).
 
 ## Next three actions
-1. **Push to GitHub** once the owner creates an empty private repo (local `git init` and first commit done 2026-12-11). Docker: see B-1.
+1. **Finish M0:** GitHub Actions CI running the finance tests on every push, then the Next.js shell and the first Supabase migration with RLS tests running in CI (Docker: see B-1).
 2. **M0 Foundation & CI:** npm workspaces, Next.js 16.5.x (post-2026-12-15 security patch), `packages/finance` with `Money` + parser + tests, local Supabase, first migration with RLS + meta-tests, GitHub Actions gates.
 3. **M1 Auth & profile**, then the first vertical slice **M2a — add an account and see its derived balance**.
 

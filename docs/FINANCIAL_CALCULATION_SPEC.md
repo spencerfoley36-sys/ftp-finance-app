@@ -113,7 +113,7 @@ For month k = 1…600, for every open debt:
 - Total paid = principal + interest. No negative balance. Allocations each month ≤ pool.
 - Interest and months are non-increasing as extra increases.
 - At APR 0: interest = 0; minimum-only months = ⌈balance ÷ payment⌉.
-- `avalanche.totalInterest ≤ snowball.totalInterest` and ≤ any custom order — asserted **only** within the generator domain above (fixed minimums, constant APR, no fees, sufficient budget), with a rounding tolerance of N cents (N set when the first fixtures run; default 0 and widened only with evidence). A counterexample becomes a fixture and an investigation, never a silenced test.
+- `avalanche.totalInterest ≤ snowball.totalInterest` and ≤ any custom order — asserted **only** within the generator domain above (fixed minimums, constant APR, no fees, sufficient budget), with a rounding tolerance of **months × number of debts cents**. Evidence (2026-12-11 property runs): when APRs differ by 0.01 percentage point, monthly half-up rounding made avalanche cost 1–2¢ more than snowball (e.g. 6.57% vs 6.58%: 735¢ vs 734¢). The UI must therefore not claim avalanche is cheaper when the difference is within this tolerance; it shows "about the same". A counterexample becomes a fixture and an investigation, never a silenced test.
 - Same input → same output.
 
 ---
