@@ -75,7 +75,18 @@ jobs:
       - name: Lint SQL functions
         run: npx supabase db lint --schema public,private --fail-on error
       - name: pgTAP tests (allowed and denied access, integrity)
-        run: npx supabase test db
+        shell: bash
+        run: |
+          set +e
+          npx supabase test db 2>&1 | tee pgtap.log
+          status=${PIPESTATUS[0]}
+          # Surface failures as annotations so they are readable without opening the raw log.
+          if [ "$status" -ne 0 ]; then
+            grep -E 'not ok|^#|ERROR|Failed|Result|psql' pgtap.log | head -40 | while IFS= read -r line; do
+              echo "::error title=pgTAP::${line}"
+            done
+          fi
+          exit "$status"
       - name: Migrations are reproducible from scratch
         run: npx supabase db reset
 
