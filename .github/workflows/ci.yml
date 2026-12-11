@@ -4,7 +4,6 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
 
 permissions:
@@ -57,6 +56,28 @@ jobs:
         working-directory: apps/web
       - name: End-to-end tests (desktop + mobile)
         run: npm run e2e -w @ftp/web -- --trace off
+
+  database:
+    name: Database (migrations, RLS and integrity tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Start local Supabase (database, auth and API only)
+        run: npx supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Lint SQL functions
+        run: npx supabase db lint --schema public,private --fail-on error
+      - name: pgTAP tests (allowed and denied access, integrity)
+        run: npx supabase test db
+      - name: Migrations are reproducible from scratch
+        run: npx supabase db reset
 
   secrets:
     name: Secret scan

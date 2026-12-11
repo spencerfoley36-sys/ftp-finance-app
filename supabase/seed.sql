@@ -1,0 +1,2 @@
+-- Local development seed. Synthetic data only; never real financial records (CLAUDE.md, THREAT_MODEL).
+-- Intentionally empty: tests create their own users and rows inside rolled-back transactions.
