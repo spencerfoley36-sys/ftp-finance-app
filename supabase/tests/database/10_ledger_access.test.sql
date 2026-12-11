@@ -35,6 +35,7 @@ select lives_ok($$
     groceries uuid := (select id from public.categories where name = 'Groceries');
     dining uuid := (select id from public.categories where name = 'Dining out');
   begin
+    set constraints all deferred; -- earlier blocks switched to immediate
     insert into public.transactions (id, account_id, occurred_on, type, amount_cents)
       values ('b0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', '2027-01-15', 'income', 250000);
     insert into public.transaction_lines (transaction_id, category_id, amount_cents)
@@ -53,6 +54,7 @@ $$, 'owner can add income and a split expense whose lines add up');
 select lives_ok($$
   do $d$
   begin
+    set constraints all deferred; -- earlier blocks switched to immediate
     insert into public.transactions (account_id, occurred_on, type, amount_cents, transfer_group_id) values
       ('a0000000-0000-4000-8000-000000000001', '2027-01-20', 'transfer', -50000, 'c0000000-0000-4000-8000-000000000001'),
       ('a0000000-0000-4000-8000-000000000002', '2027-01-20', 'transfer', 50000, 'c0000000-0000-4000-8000-000000000001');
@@ -76,6 +78,7 @@ select throws_ok($$ update public.accounts set owner_user_id = '22222222-2222-42
 select throws_ok($$
   do $d$
   begin
+    set constraints all deferred; -- earlier blocks switched to immediate
     insert into public.transactions (id, account_id, occurred_on, type, amount_cents)
       values ('b0000000-0000-4000-8000-000000000009', 'a0000000-0000-4000-8000-000000000001', '2027-01-17', 'expense', -5000);
     insert into public.transaction_lines (transaction_id, category_id, amount_cents)
@@ -88,6 +91,7 @@ $$, '23514', 'category amounts must add up to the transaction amount', 'split li
 select throws_ok($$
   do $d$
   begin
+    set constraints all deferred; -- earlier blocks switched to immediate
     insert into public.transactions (id, account_id, occurred_on, type, amount_cents)
       values ('b0000000-0000-4000-8000-00000000000a', 'a0000000-0000-4000-8000-000000000001', '2027-01-17', 'expense', -5000);
     set constraints all immediate;
@@ -98,6 +102,7 @@ $$, '23514', 'income and expense transactions need a category', 'an expense need
 select throws_ok($$
   do $d$
   begin
+    set constraints all deferred; -- earlier blocks switched to immediate
     insert into public.transactions (id, account_id, occurred_on, type, amount_cents)
       values ('b0000000-0000-4000-8000-00000000000b', 'a0000000-0000-4000-8000-000000000001', '2027-01-17', 'expense', -5000);
     insert into public.transaction_lines (transaction_id, category_id, amount_cents)
@@ -110,6 +115,7 @@ $$, '23514', 'category group does not match the transaction type', 'an expense c
 select throws_ok($$
   do $d$
   begin
+    set constraints all deferred; -- earlier blocks switched to immediate
     insert into public.transactions (account_id, occurred_on, type, amount_cents, transfer_group_id) values
       ('a0000000-0000-4000-8000-000000000001', '2027-01-21', 'transfer', -1000, 'c0000000-0000-4000-8000-000000000002');
     set constraints all immediate;
@@ -120,6 +126,7 @@ $$, '23514', null, 'a transfer with one leg is rejected');
 select throws_ok($$
   do $d$
   begin
+    set constraints all deferred; -- earlier blocks switched to immediate
     insert into public.transactions (account_id, occurred_on, type, amount_cents, transfer_group_id) values
       ('a0000000-0000-4000-8000-000000000001', '2027-01-21', 'transfer', -1000, 'c0000000-0000-4000-8000-000000000003'),
       ('a0000000-0000-4000-8000-000000000002', '2027-01-21', 'transfer', 999, 'c0000000-0000-4000-8000-000000000003');
@@ -176,6 +183,7 @@ select throws_ok($$ insert into public.transactions (owner_user_id, account_id, 
 select throws_ok($$
   do $d$
   begin
+    set constraints all deferred; -- earlier blocks switched to immediate
     insert into public.accounts (id, name, kind, subtype)
       values ('a0000000-0000-4000-8000-0000000000b1', 'Blair checking', 'asset', 'checking');
     insert into public.transactions (account_id, occurred_on, type, amount_cents, transfer_group_id) values
