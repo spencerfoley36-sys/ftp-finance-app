@@ -6,6 +6,7 @@ dist/
 coverage/
 playwright-report/
 test-results/
+*.tsbuildinfo
 
 # Secrets and local env — never commit
 .env
