@@ -1,0 +1,59 @@
+# Project Status
+
+**Status:** Phase 0 foundation documents complete (v1). No application code yet.
+**Last updated:** 2026-12-10
+
+## Current state
+- The project folder held only the agent-kit ZIP. The kit was extracted into the project root (CLAUDE.md, `.claude/` agents/skills/rules, `docs/`, `scripts/`); the ZIP is kept as the original.
+- **Not a Git repository yet.** Node.js, npm, Git and Python are **not installed** on this machine; Docker not checked. Nothing can be built or tested here until the toolchain is installed (Next action 1).
+- Specialist discovery run (ux-product-designer, financial-domain-engineer, security-privacy-reviewer, qa-release-engineer) plus a current-docs stack check on 2026-12-10; findings reconciled into the docs below.
+
+## Completed this session (2026-12-10)
+| File | Change |
+|---|---|
+| docs/PRODUCT_REQUIREMENTS.md | New — purpose, hypothesis user groups, stories, MVP scope/non-goals, FR/NFR, acceptance criteria |
+| docs/INFORMATION_ARCHITECTURE.md | New — nav, screen map, dashboard hierarchy, next-action rules, journeys, states |
+| docs/TECHNICAL_ARCHITECTURE.md | New — stack with verified versions/links, data flow, testing, environments, growth path |
+| docs/DATA_MODEL.md | New — entities, ownership, constraints, private vs shared, export, retention/deletion |
+| docs/FINANCIAL_CALCULATION_SPEC.md | New — conventions, budget/debt/savings/net worth, Phase 2 planners, 12 reference fixtures |
+| docs/THREAT_MODEL.md | New — classification, boundaries, T-01…T-25, auth decisions, tests, legal-review list |
+| docs/TECHNICAL_DECISIONS.md | Rewritten — TD-001…TD-018 accepted/proposed |
+| docs/ROADMAP.md | Rewritten — Phase 1 milestones M0–M8 with DoD/tests, first vertical slice |
+| docs/PROJECT_STATUS.md | This file |
+| Project root | Agent kit extracted (CLAUDE.md, README.md, MASTER_BUILD_PROMPT.md, .claude/, docs/ originals, scripts/) |
+
+Unchanged kit docs: PRODUCT_VISION.md, FINANCIAL_DOMAIN.md, SECURITY_BASELINE.md (still valid; the new specs refine them).
+
+## Verification done
+- Reference fixtures F-01, F-02, F-03 re-computed with an independent decimal schedule (PowerShell `[decimal]`): 36 months / final $304.18 / interest $951.88; 4 months / final $122.48 / interest $22.48; PMT 304.2194 and 1,896.2041 match. F-07 cross-checked at $394.65. **Not yet externally verified in a spreadsheet by a second person.**
+- No tests run (no code, no toolchain).
+
+## Reconciled conflicts
+- Balances: UX wanted manual snapshots; domain wanted a ledger → balances are derived from transactions and "Update balance" writes an adjustment (TD-013).
+- Payoff horizon: 50 years / 600 / 1,200 months proposed → 600 months.
+- Rounding: half-even vs half-up → HALF_UP (spreadsheet-checkable), CEILING for required contributions.
+- Data layer: Drizzle considered → supabase-js with user JWT so RLS always applies (TD-008).
+
+## Owner decisions
+| ID | Decision | Status (2026-12-11) |
+|---|---|---|
+| D-1 | MVP scope and deferrals in PRD §4 | **Approved** as written |
+| D-2 | Install Node 26 LTS, Git, Docker Desktop; owner creates private GitHub repo | **Approved.** Node 26.15.0 and Git 2.56.1 installed. Docker blocked: WSL install needs administrator rights on this PC. GitHub repo not created yet. |
+| D-4 | US-only launch first | **Approved** |
+| D-5 | 5–8 interviews before M3 | **Skipped for now** by owner. M3 is no longer blocked on it; user groups stay labelled as unvalidated hypotheses (risk R-1). Revisit before beta (M8). |
+| D-3 | Hosting spend (Supabase Pro + Vercel Pro) | Not needed until M8 |
+
+**Risk R-1:** building budget/onboarding UX without interviews may miss real needs. Mitigation: keep flows simple, re-raise interviews before M8.
+
+**Blocker B-1 (Docker):** local Supabase needs Docker Desktop, which needs WSL, which needs admin rights here. Workaround in use: build the parts of M0 that don't need a local database (finance package, Next.js shell, lint/unit tests) and run database/RLS tests in GitHub Actions, whose Linux runners include Docker. Options for the owner: install WSL + Docker Desktop with admin rights, or check with IT. Note: Docker Desktop needs a paid subscription for larger companies (250+ employees or $10M+ revenue); on a work PC, check that first.
+
+## Open questions (Claude owns)
+Q-S1 passkeys GA timing · Q-S2 HttpOnly cookie trade-off (decide in M1) · Q-S3 Data API exposure · rounding tolerance N for the avalanche ≤ snowball property · audit/soft-delete retention windows (pending legal review).
+
+## Next three actions
+1. **Push to GitHub** once the owner creates an empty private repo (local `git init` and first commit done 2026-12-11). Docker: see B-1.
+2. **M0 Foundation & CI:** npm workspaces, Next.js 16.5.x (post-2026-12-15 security patch), `packages/finance` with `Money` + parser + tests, local Supabase, first migration with RLS + meta-tests, GitHub Actions gates.
+3. **M1 Auth & profile**, then the first vertical slice **M2a — add an account and see its derived balance**.
+
+## Working notes
+Update this file after every substantial task. Keep it factual.

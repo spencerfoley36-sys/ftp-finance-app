@@ -1,0 +1,28 @@
+# Dependencies and builds
+node_modules/
+.next/
+out/
+dist/
+coverage/
+playwright-report/
+test-results/
+
+# Secrets and local env — never commit
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+
+# Original kit archive (contents are extracted in the repo)
+*.zip
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Claude local settings
+.claude/settings.local.json
