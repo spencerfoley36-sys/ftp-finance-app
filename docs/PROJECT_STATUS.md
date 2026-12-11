@@ -34,6 +34,13 @@ Unchanged kit docs: PRODUCT_VISION.md, FINANCIAL_DOMAIN.md, SECURITY_BASELINE.md
 - Rounding: half-even vs half-up → HALF_UP (spreadsheet-checkable), CEILING for required contributions.
 - Data layer: Drizzle considered → supabase-js with user JWT so RLS always applies (TD-008).
 
+## M0 progress (2026-12-11)
+- npm workspaces root + `packages/finance` (decimal.js 10.6.0; dev: vitest 5.1.2, fast-check 4.11.0, typescript 7.0.2).
+- Built: `Money` type and parser, formatting, largest-remainder `allocate`, HALF_UP/CEILING rounding, level payment and single-loan amortization with failure states.
+- **Tests: 47 passed** (`npm test` in packages/finance, run 6 times with random property seeds); `tsc --noEmit` clean. Fixtures F-01, F-02, F-03, F-05, F-10 pass.
+- Property tests found a real edge case: a rounded-down level payment can spill into a tiny extra month. Fixed by adjusting the final term payment (spec F-13).
+- Not yet done in M0: Next.js shell, Supabase migrations + RLS meta-tests (need Docker or CI), lint rules, GitHub Actions.
+
 ## Owner decisions
 | ID | Decision | Status (2026-12-11) |
 |---|---|---|

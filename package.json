@@ -1,0 +1,15 @@
+{
+  "name": "ftp-finance-app",
+  "private": true,
+  "description": "Personal finance command center (Phase 1 MVP in progress)",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}

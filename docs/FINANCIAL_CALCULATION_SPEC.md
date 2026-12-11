@@ -178,6 +178,7 @@ For month k = 1…600, for every open debt:
 | F-09 | Emergency fund: essentials $3,250 × 6 | **$19,500** | Checked |
 | F-10 | Mortgage $300,000, 6.5%, 30 yr (Phase 2) | P&I **$1,896.20**; with tax $4,800/yr, insurance $1,800/yr, HOA $50 → **$2,496.20**/mo | Checked; External: `=PMT(0.065/12,360,-300000)` + CFPB/public calculator |
 | F-11 | Month-end clamping | 2027-01-31 → 2027-02-28 → 2027-03-31; 2028-01-31 → 2028-02-29 | Checked |
+| F-13 | Level payment edge cases (found by property tests, 2026-12-11) | 0% APR: payment rounds **up** (`$1,000 / 3 → $333.34`, 3 months). A computed payment is never below 1¢. A rounded-down level payment can leave a few cents after the term ($30,000 @ 24.99%, 60 mo → $880.36/mo leaves a 61st payment of $0.38). **Rule: for a fixed-term loan, the payment in the final term month is adjusted to clear the balance** (as lenders do), so the term is exact. Open-ended payoff plans (user-chosen payments) have no term and keep the "balance + interest" final payment. | Tested in `packages/finance` |
 | F-12 | Budget month boundary | A transaction dated 2026-11-30 belongs to November regardless of entry time; transfers excluded from both months' totals | To write with first budget code |
 
 ### Calculations that require independent reference fixtures before release

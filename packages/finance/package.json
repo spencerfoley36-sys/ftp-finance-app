@@ -1,0 +1,23 @@
+{
+  "name": "@ftp/finance",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pure, deterministic personal-finance engine. No I/O. See docs/FINANCIAL_CALCULATION_SPEC.md.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "decimal.js": "10.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "fast-check": "4.11.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}
