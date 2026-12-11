@@ -53,6 +53,16 @@ auth.users (Supabase)
 
 **Enums** (Postgres enums or check constraints): `account_kind`, `account_subtype`, `txn_type`, `category_group`, `goal_kind`, `debt_strategy`, `resource_type` (`account, transaction, category, budget, goal, debt_plan, recurring_item` — reserved for Phase 3 grants), `audit_action`.
 
+### 2.1 As built (migration `20261211070000_core_ledger.sql`, 2026-12-11)
+Built: `profiles`, `accounts`, `categories`, `transactions`, `transaction_lines`, view `account_balances`. Differences from the table above, deliberate:
+- Column names: `transactions.date` → **`occurred_on`** and `categories.group` → **`category_group`** (avoid SQL keywords).
+- `private.can_access(resource_type, owner_user_id, level)` takes the row's owner instead of its id, so policies don't need a lookup per row. Phase 3 adds the grant lookup inside it (it can still use the id from the row).
+- Child-owner rule is enforced by **composite foreign keys** on `(id, owner_user_id)` rather than a trigger.
+- Not yet added (arrive with their features): `transactions.recurring_item_id`, `external_id`, `import_batch_id`; `source` allows only `'manual'`.
+- `amount_cents` must be non-zero. Income/expense lines must use a category of the matching group.
+- Sign-up seeds 19 categories (3 system: Interest charges, Fees, Uncategorized). System categories can be renamed only.
+- Deferred checks run at commit, so a transaction and its lines (or both transfer legs) must be written in one database transaction. The app will do this through RPC functions in M2.
+
 ---
 
 ## 3. Integrity constraints (DB-enforced)

@@ -79,6 +79,13 @@ Versions below were verified on 2026-12-10 (see TECHNICAL_ARCHITECTURE §2 for l
 ### TD-018 — No ORM-generated or AI-generated numbers; no analytics SDKs in MVP
 - **2026-12-10 · Accepted.** All financial outputs from `packages/finance`. No third-party analytics or tag managers; aggregate activation counts via internal SQL only.
 
+### TD-019 — Owner match by composite foreign keys; deferred integrity checks
+- **2026-12-11 · Accepted.** Parent tables carry `unique (id, owner_user_id)`; children reference `(parent_id, owner_user_id)`, so a row can never point at another user's record. Split sums, category group and transfer pairs are deferred constraint triggers checked at commit; multi-row writes go through RPCs in one transaction. `private.can_access(resource_type, owner_user_id, level)` takes the row owner (no per-row lookup).
+- **Revisit:** Phase 3 sharing, when `can_access` must consult `resource_grants`.
+
+### TD-020 — Database tests run in GitHub Actions
+- **2026-12-11 · Accepted.** Docker is unavailable on the owner's PC (B-1). CI starts Supabase (db, auth, API only), runs `db lint`, pgTAP (`supabase test db`) and `db reset` on every push. Failures are surfaced as annotations.
+
 ---
 
 ## Rejected / not now
