@@ -25,7 +25,7 @@ export async function requireUser(): Promise<CurrentUser> {
   return user;
 }
 
-/** Sign-in methods that prove control of the inbox just now: an emailed recovery or confirmation link. */
+/** Sign-in methods (object-form amr entries) that prove control of the inbox just now: an emailed recovery or confirmation link. */
 const EMAIL_LINK_METHODS = new Set(['recovery', 'otp', 'magiclink', 'email/signup']);
 /** The link must have been used in the last 30 minutes. */
 const EMAIL_LINK_MAX_AGE_SECONDS = 30 * 60;
@@ -42,10 +42,15 @@ export async function getEmailLinkUser(): Promise<CurrentUser | null> {
   const amr: unknown[] = Array.isArray(claims.amr) ? claims.amr : [];
   const cutoff = Date.now() / 1000 - EMAIL_LINK_MAX_AGE_SECONDS;
   const fresh = amr.some((e) => {
-    if (typeof e === 'string') return EMAIL_LINK_METHODS.has(e);
+    if (typeof e === 'string') return false; // no timestamp, so freshness cannot be proven
     const { method, timestamp } = (e ?? {}) as { method?: unknown; timestamp?: unknown };
     return typeof method === 'string' && EMAIL_LINK_METHODS.has(method) && typeof timestamp === 'number' && timestamp >= cutoff;
   });
   if (!fresh) return null;
+  // Recovery never bypasses two-step sign-in (T-11): with a verified factor, require aal2.
+  if (claims.aal !== 'aal2') {
+    const { data: factors } = await supabase.auth.mfa.listFactors();
+    if (factors?.all?.some((f) => f.status === 'verified')) return null;
+  }
   return { id: claims.sub, email: typeof claims.email === 'string' ? claims.email : null };
 }

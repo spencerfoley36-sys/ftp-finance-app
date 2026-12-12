@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Notice } from '@/components/form';
 import { requireUser } from '@/lib/auth';
 import { signOut, signOutEverywhere } from '../actions';
 
@@ -16,10 +17,12 @@ const SECTIONS = [
 
 const button = 'min-h-11 rounded-md border border-line px-4 text-sm font-medium';
 
-export default async function SettingsPage() {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requireUser();
+  const { notice } = await searchParams;
   return (
     <section aria-labelledby="page-title">
+      {notice === 'sign-out-failed' ? <Notice>We could not sign you out. Please try again.</Notice> : null}
       <h1 id="page-title" className="text-2xl font-semibold">
         More
       </h1>

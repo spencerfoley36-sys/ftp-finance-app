@@ -88,11 +88,9 @@ function contentSecurityPolicy(nonce: string): string {
 export const config = {
   matcher: [
     {
+      // No 'missing: prefetch' exclusion: those headers are client-controlled, so skipping them
+      // would let any request bypass the session check (security review 2026-12-12).
       source: '/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|icon.svg).*)',
-      missing: [
-        { type: 'header', key: 'next-router-prefetch' },
-        { type: 'header', key: 'purpose', value: 'prefetch' },
-      ],
     },
   ],
 };

@@ -4,6 +4,8 @@ import { EmptyState } from './empty-state';
 const NOTICES: Record<string, string> = {
   welcome: 'Your email is confirmed. Welcome!',
   'password-updated': 'Your password is updated. You are signed out on your other devices.',
+  'password-updated-others-failed':
+    'Your password is updated, but we could not sign out your other devices. Use "Sign out on all devices" under More.',
 };
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

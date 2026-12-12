@@ -126,7 +126,7 @@ Two synthetic users (A, B) plus anon, against both server actions and direct Sup
 | ID | Risk | Current position |
 |---|---|---|
 | Q-S1 | Supabase passkey support maturity | Verify before Phase 1 auth milestone; TOTP is the MVP factor either way. |
-| Q-S2 | `@supabase/ssr` cookies are readable by JS (needed by the browser client) | We do all data access server-side; evaluate HttpOnly cookies during M1 and record the decision. |
+| Q-S2 | `@supabase/ssr` cookies are readable by JS (needed by the browser client) | **Resolved 2026-12-12 (TD-021):** no browser client; cookies are HttpOnly, SameSite=Lax, Secure. Proven by e2e. |
 | Q-S3 | Direct Data API path stays reachable with the public key | Acceptable because RLS is mandatory and tested; revisit after M2. |
 | Q-S4 | Plan-gated features (breached-password check, PITR, custom SMTP, log retention) | Confirm on the chosen plan before any real-user launch (owner decision D-3). |
 | Q-S5 | Backup retention vs deletion promise | Disclose window; deletion ledger re-applies on restore. |

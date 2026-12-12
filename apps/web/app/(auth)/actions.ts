@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import type { FormState } from '@/components/form';
-import { getEmailLinkUser } from '@/lib/auth';
+import { getCurrentUser, getEmailLinkUser } from '@/lib/auth';
 import { serverEnv } from '@/lib/env';
 import { safeNextPath } from '@/lib/safe-next';
 import { createClient } from '@/lib/supabase/server';
@@ -17,6 +17,7 @@ import {
 
 // Messages never reveal whether an account exists (THREAT_MODEL T-11, T-12).
 const RATE_LIMITED = 'Too many attempts. Please wait a few minutes and try again.';
+const ALREADY_SIGNED_IN = 'You are already signed in. Sign out first, then open the link from your email again.';
 const UNEXPECTED = 'Something went wrong on our side. Please try again.';
 
 function text(formData: FormData, key: string): string | undefined {
@@ -26,6 +27,14 @@ function text(formData: FormData, key: string): string | undefined {
 
 function isRateLimit(code: string | undefined, status: number | undefined): boolean {
   return status === 429 || code === 'over_request_rate_limit' || code === 'over_email_send_rate_limit';
+}
+
+/**
+ * For flows that send email, only a per-IP limit may be shown. Supabase reports the per-address
+ * email limit only for real accounts, so showing it would reveal that the account exists.
+ */
+function isIpRateLimit(code: string | undefined): boolean {
+  return code === 'over_request_rate_limit';
 }
 
 export async function signIn(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -59,7 +68,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
     options: { emailRedirectTo: `${serverEnv().appOrigin}/auth/confirm` },
   });
   if (error) {
-    if (isRateLimit(error.code, error.status)) return { message: RATE_LIMITED, values };
+    if (isIpRateLimit(error.code)) return { message: RATE_LIMITED, values };
     if (error.code === 'weak_password') {
       return {
         errors: { password: 'That password is too easy to guess or has appeared in a data breach. Choose another.' },
@@ -67,7 +76,8 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
       };
     }
     // An existing address gets the same "check your email" page as a new one (no account enumeration).
-    if (error.code !== 'user_already_exists' && error.code !== 'email_exists') return { message: UNEXPECTED, values };
+    const sameAsSuccess = ['user_already_exists', 'email_exists', 'over_email_send_rate_limit'];
+    if (!sameAsSuccess.includes(error.code ?? '')) return { message: UNEXPECTED, values };
   }
   redirect('/check-email?sent=confirm');
 }
@@ -81,7 +91,7 @@ export async function requestPasswordReset(_prev: FormState, formData: FormData)
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: `${serverEnv().appOrigin}/auth/confirm`,
   });
-  if (error && isRateLimit(error.code, error.status)) return { message: RATE_LIMITED, values };
+  if (error && isIpRateLimit(error.code)) return { message: RATE_LIMITED, values };
   // Same answer whether or not the account exists.
   redirect('/check-email?sent=reset');
 }
@@ -94,6 +104,8 @@ export async function confirmEmailLink(_prev: FormState, formData: FormData): Pr
   const parsed = confirmSchema.safeParse({ token_hash: text(formData, 'token_hash'), type: text(formData, 'type') });
   if (!parsed.success) return { message: 'This link is not valid. Please request a new one.' };
 
+  // Never silently swap one signed-in account for the account a link belongs to (login CSRF).
+  if (await getCurrentUser()) return { message: ALREADY_SIGNED_IN };
   const supabase = await createClient();
   const { error } = await supabase.auth.verifyOtp({ token_hash: parsed.data.token_hash, type: parsed.data.type });
   if (error) {
@@ -123,6 +135,6 @@ export async function setNewPassword(_prev: FormState, formData: FormData): Prom
     return { message: UNEXPECTED };
   }
   // A changed password ends every other session (THREAT_MODEL T-08, T-11).
-  await supabase.auth.signOut({ scope: 'others' });
-  redirect('/?notice=password-updated');
+  const { error: signOutError } = await supabase.auth.signOut({ scope: 'others' });
+  redirect(signOutError ? '/?notice=password-updated-others-failed' : '/?notice=password-updated');
 }

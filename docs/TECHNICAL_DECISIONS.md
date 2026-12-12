@@ -86,6 +86,19 @@ Versions below were verified on 2026-12-10 (see TECHNICAL_ARCHITECTURE §2 for l
 ### TD-020 — Database tests run in GitHub Actions
 - **2026-12-11 · Accepted.** Docker is unavailable on the owner's PC (B-1). CI starts Supabase (db, auth, API only), runs `db lint`, pgTAP (`supabase test db`) and `db reset` on every push. Failures are surfaced as annotations.
 
+### TD-021 — HttpOnly auth cookies; no browser Supabase client
+- **2026-12-12 · Accepted.** Resolves Q-S2. All Supabase calls run on the server, so `@supabase/ssr` cookies are set HttpOnly, SameSite=Lax, Secure in production (`lib/supabase/cookie-options.ts`). Page scripts cannot read or exfiltrate the session. Supabase config (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `APP_ORIGIN`) is server-only (no `NEXT_PUBLIC_`).
+- **Revisit:** if a feature needs Supabase Realtime or direct browser queries.
+
+### TD-022 — proxy.ts confirms the session with getUser() on every page request
+- **2026-12-12 · Accepted.** `getClaims()` only checks the JWT signature, so a session ended by "sign out on all devices" or a password reset would keep working until the access token expires (up to 1 hour). `getUser()` asks Supabase Auth, which rejects ended sessions. Cost: one Auth request per page view. Pages still call `getClaims()` (cheap, after the proxy check). Proven by e2e: a second browser is signed out on its next request.
+- **Residual risk:** a stolen access token can still call the Data API directly until it expires; mitigated by HttpOnly cookies (TD-021) and RLS. Consider `jwt_expiry` 900 s before beta.
+- **Revisit:** if Auth latency on page views is noticeable on the hosted plan (M8).
+
+### TD-023 — Email links verified on a button press (token_hash flow)
+- **2026-12-12 · Accepted.** Confirmation and recovery emails link to `/auth/confirm?token_hash=…&type=…`; `verifyOtp` runs only when the person presses the button (a POST server action). Mail-system link scanners can't consume the one-time token, no state changes on GET (T-09), and the link works on a different device from sign-up (unlike the PKCE code exchange). `/reset-password` accepts only a session whose `amr` shows an email-link method in the last 30 minutes.
+- **Templates:** `supabase/templates/*.html`; hosted project must use the same templates and list `<APP_ORIGIN>/auth/confirm` in redirect URLs (M8 checklist).
+
 ---
 
 ## Rejected / not now

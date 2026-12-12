@@ -215,3 +215,46 @@ test('a password session cannot use the reset-password page', async ({ page }) =
   await expect(page.getByText(/Your reset link has expired/)).toBeVisible();
   await expect(page.getByLabel('New password')).toHaveCount(0);
 });
+
+test('a request claiming to be a prefetch cannot skip the session check after sign-out everywhere', async ({ page, browser }) => {
+  const email = await createConfirmedUser();
+  const other = await browser.newContext();
+  const otherPage = await other.newPage();
+  await signIn(otherPage, email);
+  await expect(otherPage).toHaveURL(/\/$/);
+
+  await signIn(page, email);
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Sign out on all devices' }).click();
+  await expect(page).toHaveURL(/\/sign-in/);
+
+  const prefetchHeaders: Record<string, string>[] = [{ purpose: 'prefetch' }, { 'next-router-prefetch': '1' }];
+  for (const headers of prefetchHeaders) {
+    const res = await other.request.get('/settings', { headers, maxRedirects: 0 });
+    expect(res.status(), JSON.stringify(headers)).toBe(307);
+    expect(res.headers()['location']).toContain('/sign-in');
+  }
+  await other.close();
+});
+
+test('an emailed link cannot silently swap a signed-in person into another account', async ({ page, browser }) => {
+  // B requests a reset; A (signed in) is tricked into opening B's link.
+  const victim = await createConfirmedUser();
+  const attacker = await createConfirmedUser();
+  const attackerContext = await browser.newContext();
+  const attackerPage = await attackerContext.newPage();
+  await attackerPage.goto('/forgot-password');
+  await attackerPage.getByLabel('Email').fill(attacker);
+  await attackerPage.getByRole('button', { name: 'Send reset link' }).click();
+  await expect(attackerPage).toHaveURL(/check-email/);
+  const link = await emailLink(attacker, 'Reset your password');
+  await attackerContext.close();
+
+  await signIn(page, victim);
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto(link);
+  await expect(page.getByText(/You are already signed in/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /Continue to reset password/ })).toHaveCount(0);
+  await page.goto('/settings');
+  await expect(page.getByText(`Signed in as ${victim}`)).toBeVisible();
+});
