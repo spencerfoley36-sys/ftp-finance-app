@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
-import { BottomNav, SidebarNav } from './nav-links';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -29,20 +28,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         >
           Skip to content
         </a>
-        <div className="md:grid md:min-h-dvh md:grid-cols-[14rem_1fr]">
-          <aside className="hidden border-r border-line bg-surface p-4 md:block">
-            <p className="mb-6 px-3 text-base font-semibold">Money Command Center</p>
-            <nav aria-label="Main">
-              <SidebarNav />
-            </nav>
-          </aside>
-          <main id="main" className="mx-auto w-full max-w-3xl px-4 pb-24 pt-6 md:pb-10">
-            {children}
-          </main>
-        </div>
-        <nav aria-label="Main (mobile)" className="fixed inset-x-0 bottom-0 border-t border-line bg-surface md:hidden">
-          <BottomNav />
-        </nav>
+        {children}
       </body>
     </html>
   );

@@ -35,9 +35,9 @@ jobs:
         run: npm audit --audit-level=high
 
   web:
-    name: Web app (build + smoke, accessibility, security headers)
+    name: Web app (build, sign-in journeys, accessibility, security headers)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,6 +47,21 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
+      - name: Start local Supabase (database, auth, API and test mailbox)
+        run: npx supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Point the app and tests at local Supabase (synthetic users only)
+        shell: bash
+        run: |
+          npx supabase status -o json > sb.json
+          echo "status keys: $(jq -c 'keys' sb.json)"
+          {
+            echo "SUPABASE_URL=$(jq -r '.API_URL' sb.json)"
+            echo "SUPABASE_PUBLISHABLE_KEY=$(jq -r '.PUBLISHABLE_KEY // .ANON_KEY' sb.json)"
+            echo "SUPABASE_TEST_ADMIN_KEY=$(jq -r '.SERVICE_ROLE_KEY // .SECRET_KEY' sb.json)"
+            echo "MAILPIT_URL=$(jq -r '.MAILPIT_URL // .INBUCKET_URL // "http://127.0.0.1:54324"' sb.json)"
+            echo "E2E_AUTH=1"
+          } >> "$GITHUB_ENV"
+          rm sb.json
       - name: Build
         run: npm run build -w @ftp/web
         env:

@@ -30,7 +30,7 @@ export function EmptyState({
         {action}
       </button>
       <p id="coming-soon" className="mt-2 text-sm text-ink-muted">
-        Available once sign-in is built.
+        Coming in the next update.
       </p>
       {note ? <div className="mt-4 text-sm text-ink-muted">{note}</div> : null}
     </section>
